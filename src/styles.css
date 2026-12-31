@@ -795,6 +795,10 @@ a {
   background: var(--chip-bg);
 }
 
+.participant-row .button {
+  min-height: 38px;
+}
+
 .participant-row__lead {
   display: flex;
   align-items: center;
@@ -1111,8 +1115,7 @@ a {
     justify-content: space-between;
   }
 
-  .inline-form,
-  .section-heading {
+  .inline-form {
     align-items: stretch;
     flex-direction: column;
   }
@@ -1124,6 +1127,19 @@ a {
 
   .button:not(.button--small) {
     width: 100%;
+  }
+
+  .button.button--glass {
+    width: auto;
+  }
+
+  .participant-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .participant-name-form {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 
   .dialog-layer {
