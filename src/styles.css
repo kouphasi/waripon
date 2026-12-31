@@ -232,8 +232,7 @@ a {
   background: transparent;
 }
 
-.tab-nav__button[aria-current='page'],
-.tab-dock__button[aria-current='page'] {
+.tab-nav__button[aria-current='page'] {
   color: var(--pill-fg);
   background: var(--pill-bg);
 }
@@ -280,21 +279,40 @@ a {
   border-radius: 999px;
   background: var(--dock-active);
   box-shadow: 0 6px 14px rgb(0 0 0 / 18%), inset 0 1px 1px rgb(255 255 255 / 45%);
+  overflow: hidden;
   pointer-events: none;
+}
+
+/* 選択中の文字色の複製。ピルの形に切り抜かれ、文字色がピルの縁に沿って変わる */
+.tab-dock__pill-labels {
+  --label-width: calc((100% - 12px) / 3);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tab-index) * (-100% - 6px));
+  display: flex;
+  width: calc(300% + 12px);
+  align-items: center;
+  gap: 6px;
+  color: var(--pill-fg);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  transform-origin: calc(var(--tab-index) * (var(--label-width) + 6px) + var(--label-width) / 2) 50%;
+}
+
+.tab-dock__pill-labels > span {
+  flex: 1 1 0;
 }
 
 .tab-dock__button {
   position: relative;
+  -webkit-tap-highlight-color: transparent;
   flex: 1 1 0;
   border-radius: 999px;
   padding: 12px 0;
   font-size: 0.82rem;
   color: var(--ink);
-}
-
-.tab-dock__button[aria-current='page'] {
-  color: var(--pill-fg);
-  background: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
