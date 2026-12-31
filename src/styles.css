@@ -270,8 +270,22 @@ a {
     inset 0 0 14px var(--dock-glow);
 }
 
+.tab-dock__pill {
+  --tab-width: calc((100% - 26px) / 3);
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: calc(7px + var(--tab-index) * (var(--tab-width) + 6px));
+  width: var(--tab-width);
+  border-radius: 999px;
+  background: var(--dock-active);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 18%), inset 0 1px 1px rgb(255 255 255 / 45%);
+  pointer-events: none;
+}
+
 .tab-dock__button {
-  flex: 1;
+  position: relative;
+  flex: 1 1 0;
   border-radius: 999px;
   padding: 12px 0;
   font-size: 0.82rem;
@@ -280,8 +294,7 @@ a {
 
 .tab-dock__button[aria-current='page'] {
   color: var(--pill-fg);
-  background: var(--dock-active);
-  box-shadow: 0 6px 14px rgb(0 0 0 / 18%), inset 0 1px 1px rgb(255 255 255 / 45%);
+  background: transparent;
 }
 
 @media (prefers-color-scheme: dark) {

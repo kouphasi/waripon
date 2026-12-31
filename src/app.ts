@@ -26,6 +26,7 @@ import {
   restoreStateFromFragment,
   type ShareUrlResult,
 } from './share'
+import { animateDockPill, measureDockPill } from './tab-dock-motion'
 
 interface UiMessage {
   tone: 'success' | 'error' | 'info'
@@ -157,7 +158,9 @@ export class WariponApp {
       if (tab) {
         this.activeTab = tab.id
         this.message = null
+        const previousPill = measureDockPill(this.root)
         this.render()
+        animateDockPill(this.root, previousPill)
       }
       return
     }
@@ -409,7 +412,7 @@ export class WariponApp {
         ${this.renderMessage()}
         ${this.renderActiveTab()}
       </main>
-      ${this.renderTabNav('tab-dock', 'tab-dock__button')}
+      ${this.renderTabNav('tab-dock', 'tab-dock__button', this.renderDockPill())}
       <footer class="site-footer">わりぽんは入力データをサーバーへ保存しません。</footer>
       ${this.expenseEditorId !== undefined ? this.renderExpenseDialog() : ''}
       ${this.csvDialogOpen ? this.renderCsvDialog() : ''}
@@ -417,9 +420,15 @@ export class WariponApp {
     `
   }
 
-  private renderTabNav(navClass: string, buttonClass: string): string {
+  private renderDockPill(): string {
+    const index = TABS.findIndex(({ id }) => id === this.activeTab)
+    return `<span class="tab-dock__pill" style="--tab-index: ${index}" aria-hidden="true"></span>`
+  }
+
+  private renderTabNav(navClass: string, buttonClass: string, indicator = ''): string {
     return `
       <nav class="${navClass}" aria-label="画面切り替え">
+        ${indicator}
         ${TABS.map(
           (tab) => `
             <button
