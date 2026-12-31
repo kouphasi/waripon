@@ -162,6 +162,18 @@ describe('accessibility and responsive semantics', () => {
     expect(document.activeElement).toBe(qs('#open-expense'))
   })
 
+  it('タブを切り替えると、下部タブバーの選択表示が選んだタブへ移る', () => {
+    mountApp(root, { initialState, idFactory })
+    const dock = qs('.tab-dock')
+    const pillIndex = () => dock.style.getPropertyValue('--tab-index').trim()
+    expect(pillIndex()).toBe('0')
+    switchTab('participants')
+    expect(pillIndex()).toBe('2')
+    expect(qs('.tab-dock__button[aria-current="page"]').textContent).toBe('参加者')
+    expect(root.querySelectorAll('.tab-dock [aria-current]')).toHaveLength(1)
+    expect(qs('.tab-dock')).toBe(dock)
+  })
+
   it('日本円を桁区切りと円単位で表示する', () => {
     mountApp(root, { initialState, idFactory })
     expect(root.textContent).toContain('500円')

@@ -26,6 +26,7 @@ import {
   restoreStateFromFragment,
   type ShareUrlResult,
 } from './share'
+import { animateDockPill, measureDockPill } from './tab-dock-motion'
 
 interface UiMessage {
   tone: 'success' | 'error' | 'info'
@@ -157,7 +158,9 @@ export class WariponApp {
       if (tab) {
         this.activeTab = tab.id
         this.message = null
+        const previousPill = measureDockPill(this.root)
         this.render()
+        animateDockPill(this.root, previousPill)
       }
       return
     }
@@ -392,7 +395,16 @@ export class WariponApp {
   }
 
   private render(): void {
-    this.root.innerHTML = `
+    // 下部タブバーは描き直すとガラスのぼかしがちらつくため、最初に作ったものを使い続ける。
+    if (!this.root.querySelector('.tab-dock')) {
+      this.root.innerHTML = `
+        <div data-region="page"></div>
+        ${this.renderTabNav('tab-dock', 'tab-dock__button', this.renderDockPill())}
+        <div data-region="dialogs"></div>
+      `
+    }
+    this.updateDock()
+    this.root.querySelector<HTMLElement>('[data-region="page"]')!.innerHTML = `
       <a class="skip-link" href="#main-content">本文へ移動</a>
       <header class="site-header">
         <div class="site-header__inner">
@@ -409,15 +421,33 @@ export class WariponApp {
         ${this.renderMessage()}
         ${this.renderActiveTab()}
       </main>
-      ${this.renderTabNav('tab-dock', 'tab-dock__button')}
       <footer class="site-footer">わりぽんは入力データをサーバーへ保存しません。</footer>
+    `
+    this.root.querySelector<HTMLElement>('[data-region="dialogs"]')!.innerHTML = `
       ${this.expenseEditorId !== undefined ? this.renderExpenseDialog() : ''}
       ${this.csvDialogOpen ? this.renderCsvDialog() : ''}
       ${this.shareDialogOpen ? this.renderShareDialog() : ''}
     `
   }
 
-  private renderTabNav(navClass: string, buttonClass: string): string {
+  private updateDock(): void {
+    const dock = this.root.querySelector<HTMLElement>('.tab-dock')!
+    dock.style.setProperty('--tab-index', String(TABS.findIndex(({ id }) => id === this.activeTab)))
+    dock.querySelectorAll<HTMLElement>('[data-tab]').forEach((button) => {
+      if (button.dataset.tab === this.activeTab) button.setAttribute('aria-current', 'page')
+      else button.removeAttribute('aria-current')
+    })
+  }
+
+  private renderDockPill(): string {
+    return `
+      <span class="tab-dock__pill" aria-hidden="true">
+        <span class="tab-dock__pill-labels">${TABS.map(({ label }) => `<span>${label}</span>`).join('')}</span>
+      </span>
+    `
+  }
+
+  private renderTabNav(navClass: string, buttonClass: string, indicator = ''): string {
     return `
       <nav class="${navClass}" aria-label="画面切り替え">
         ${TABS.map(
@@ -431,6 +461,7 @@ export class WariponApp {
             >${tab.label}</button>
           `,
         ).join('')}
+        ${indicator}
       </nav>
     `
   }
